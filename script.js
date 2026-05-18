@@ -6,7 +6,7 @@ const services = [
     title: "Plumber",
     worker: "Ramesh",
     description: "Leak repairs, pipe fitting, bathroom maintenance, and quick plumbing support.",
-    image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=900&q=80",
+    image: serviceImages.plumber,
     price: "Rs. 500",
     distance: "3 km away",
     rating: "5.0",
@@ -24,7 +24,7 @@ const services = [
     title: "Electrician",
     worker: "Amit",
     description: "Safe wiring, switchboard repair, lighting fixes, and appliance connections.",
-    image: "https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=900&q=80",
+    image: serviceImages.electrician,
     price: "Rs. 700",
     distance: "8 km away",
     rating: "5.0",
@@ -42,7 +42,7 @@ const services = [
     title: "Carpenter",
     worker: "Suresh",
     description: "Furniture setup, shelving work, door repair, and modular wood fittings.",
-    image: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=900&q=80",
+    image: serviceImages.carpenter,
     price: "Rs. 610",
     distance: "11 km away",
     rating: "4.2",
@@ -60,7 +60,7 @@ const services = [
     title: "AC Service",
     worker: "Vikram",
     description: "Cooling checkups, deep cleaning, gas refill, and emergency AC support.",
-    image: "https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=900&q=80",
+    image: serviceImages.acService,
     price: "Rs. 900",
     distance: "17 km away",
     rating: "4.9",
@@ -78,7 +78,7 @@ const services = [
     title: "Appliance Repair",
     worker: "Imran",
     description: "Expert repairs for refrigerators, washing machines, and kitchen appliances.",
-    image: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80",
+    image: serviceImages.applianceRepair,
     price: "Rs. 950",
     distance: "21 km away",
     rating: "4.8",
@@ -96,7 +96,7 @@ const services = [
     title: "Home Cleaning",
     worker: "Raj",
     description: "Deep home cleaning with kitchen, bathroom, and living room sanitization.",
-    image: "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=900&q=80",
+    image: serviceImages.homeCleaning,
     price: "Rs. 550",
     distance: "12 km away",
     rating: "4.4",
@@ -112,14 +112,6 @@ const services = [
   }
 ];
 
-/* ===== SAMPLE DATA & CONSTANTS ===== */
-/* Pre-loaded sample bookings for demo purposes */
-const sampleBookings = [
-  { serviceName: "Plumber", date: "2026-03-29", status: "Pending" },
-  { serviceName: "AC Service", date: "2026-03-30", status: "In Progress" },
-  { serviceName: "Carpenter", date: "2026-03-24", status: "Completed" }
-];
-
 /* Available time slots for service bookings */
 const timeSlots = [
   "09:00 AM - 11:00 AM",
@@ -129,7 +121,7 @@ const timeSlots = [
 ];
 
 /* localStorage key for persisting bookings */
-const BOOKINGS_STORAGE_KEY = "fixnowTrackedBookings";
+const BOOKINGS_STORAGE_KEY = "trackedBookings";
 
 /* ===== STATE MANAGEMENT ===== */
 /* Global variables to track current user selections */
@@ -172,6 +164,7 @@ function initializeHomePage() {
   /* Initialize all home page components */
   renderServices();
   renderTrackingCards();
+  bindTrackingEvents();
   populateTimeSlots();
   setMinimumBookingDate();
   bindModalEvents();
@@ -246,10 +239,23 @@ function renderTrackingCards() {
     return;
   }
 
-  /* Build tracking cards with status badges */
-  trackingGrid.innerHTML = trackedBookings
+  const allBookings = [...trackedBookings];
+
+  if (!allBookings.length) {
+    trackingGrid.innerHTML = `
+      <div class="tracking-empty">
+        <p>No active service requests yet.<br>Book a service and it will appear here in pending state.</p>
+      </div>
+    `;
+    return;
+  }
+
+  /* Build tracking cards with status badges and cancel button for pending bookings */
+  trackingGrid.innerHTML = allBookings
     .map((booking) => {
       const statusClass = getStatusClass(booking.status);
+      const canCancel = booking.status === "Pending";
+      const infoText = "Assigned professional will reach out before the selected time slot for confirmation.";
 
       return `
         <article class="tracking-card">
@@ -260,11 +266,44 @@ function renderTrackingCards() {
             </div>
             <span class="status-badge ${statusClass}">${booking.status}</span>
           </div>
-          <p>Assigned professional will reach out before the selected time slot for confirmation.</p>
+          <p>Service: ${booking.serviceName}<br>Date: ${formatDate(booking.date)}<br>Slot: ${booking.timeSlot || "Not selected"}<br>Booking ID: ${booking.bookingId}</p>
+          ${canCancel ? `<button class="cancel-booking-btn" data-booking-id="${booking.bookingId}">Cancel</button>` : ""}
         </article>
       `;
     })
     .join("");
+}
+
+function bindTrackingEvents() {
+  const trackingGrid = document.getElementById("trackingGrid");
+
+  if (!trackingGrid) {
+    return;
+  }
+
+  trackingGrid.addEventListener("click", (event) => {
+    const button = event.target;
+
+    if (!button.classList.contains("cancel-booking-btn")) {
+      return;
+    }
+
+    cancelBooking(button.dataset.bookingId);
+  });
+}
+
+/* Cancel a pending booking and refresh the tracking list */
+function cancelBooking(bookingId) {
+  const bookingIndex = trackedBookings.findIndex((booking) => booking.bookingId === bookingId);
+
+  if (bookingIndex === -1) {
+    return;
+  }
+
+  /* Remove the booking from the array and update storage */
+  trackedBookings.splice(bookingIndex, 1);
+  saveTrackedBookings();
+  renderTrackingCards();
 }
 
 /* Populates time slot options in select dropdown */
@@ -679,19 +718,23 @@ function bindPaymentForm() {
       return;
     }
 
+    /* Attach simple dummy booking ID and keep status pending */
+    selectedBooking.bookingId = document.getElementById("paymentId")?.value.trim() || `BOOK-${Date.now()}`;
+    selectedBooking.status = "Pending";
+
     /* Save booking and show success */
     trackedBookings.unshift(selectedBooking);
     saveTrackedBookings();
     renderTrackingCards();
+    successMessage.textContent = `Payment successful. Booking ID ${selectedBooking.bookingId} created and added to Pending.`;
     successMessage.classList.remove("hidden");
 
-    /* Close modal after delay */
-    setTimeout(() => {
-      paymentForm.reset();
-      initializePaymentFields();
-      closeModal("paymentModal");
-      successMessage.classList.add("hidden");
-    }, 1600);
+    /* Redirect immediately to home tracking after payment */
+    paymentForm.reset();
+    initializePaymentFields();
+    closeModal("paymentModal");
+    successMessage.classList.add("hidden");
+    window.location.href = "index.html#tracking";
   });
 
   initializePaymentFields();
@@ -711,11 +754,19 @@ function initializePaymentFields() {
   const templates = {
     upi: `
       <div class="form-group">
+        <label for="paymentId">Payment ID</label>
+        <input type="text" id="paymentId" placeholder="BOOK1234">
+      </div>
+      <div class="form-group">
         <label for="upiId">UPI ID</label>
         <input type="text" id="upiId" placeholder="example@upi">
       </div>
     `,
     card: `
+      <div class="form-group">
+        <label for="paymentId">Payment ID</label>
+        <input type="text" id="paymentId" placeholder="BOOK1234">
+      </div>
       <div class="form-group">
         <label for="cardNumber">Card Number</label>
         <input type="text" id="cardNumber" placeholder="1234567890123456" maxlength="16">
@@ -733,6 +784,10 @@ function initializePaymentFields() {
     `,
     cash: `
       <div class="form-group">
+        <label for="paymentId">Payment ID</label>
+        <input type="text" id="paymentId" placeholder="BOOK1234">
+      </div>
+      <div class="form-group">
         <label for="cashNote">Cash payment note</label>
         <input type="text" id="cashNote" placeholder="Pay when the service professional arrives">
       </div>
@@ -745,9 +800,14 @@ function initializePaymentFields() {
 /* ===== PAYMENT VALIDATION ===== */
 /* Validate payment fields based on payment method */
 function validatePaymentFields(paymentMethod) {
+  const paymentId = document.getElementById("paymentId")?.value.trim() || "";
+  if (paymentId.length < 4) {
+    return false;
+  }
+
   if (paymentMethod === "upi") {
-    const upiId = document.getElementById("upiId")?.value.trim() || "";
-    return upiId.includes("@");
+    /* Allow any UPI ID entry; wrong or missing format still proceeds for pending booking. */
+    return true;
   }
 
   if (paymentMethod === "card") {
@@ -968,27 +1028,38 @@ function formatDate(dateString) {
 }
 
 /* ===== LOCAL STORAGE FUNCTIONS ===== */
-/* Load bookings from localStorage with fallback to sample data */
+/* Load bookings from localStorage */
 function loadTrackedBookings() {
-  try {
-    const storedBookings = localStorage.getItem(BOOKINGS_STORAGE_KEY);
+  const storedBookings = localStorage.getItem(BOOKINGS_STORAGE_KEY);
 
-    if (!storedBookings) {
-      return [...sampleBookings];
+  if (!storedBookings) {
+    return [];
+  }
+
+  try {
+    const parsedBookings = JSON.parse(storedBookings);
+
+    if (Array.isArray(parsedBookings)) {
+      return parsedBookings.filter((booking) => booking && booking.bookingId);
     }
 
-    const parsedBookings = JSON.parse(storedBookings);
-    return Array.isArray(parsedBookings) ? parsedBookings : [...sampleBookings];
+    if (parsedBookings && typeof parsedBookings === "object") {
+      if (Array.isArray(parsedBookings.bookings)) {
+        return parsedBookings.bookings.filter((booking) => booking && booking.bookingId);
+      }
+
+      if (parsedBookings.bookingId) {
+        return [parsedBookings];
+      }
+    }
   } catch (error) {
-    return [...sampleBookings];
+    return [];
   }
+
+  return [];
 }
 
 /* Save bookings to localStorage */
 function saveTrackedBookings() {
-  try {
-    localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(trackedBookings));
-  } catch (error) {
-    /* Ignore storage issues to keep UI usable */
-  }
+  localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(trackedBookings));
 }
