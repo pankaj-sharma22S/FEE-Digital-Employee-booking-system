@@ -573,31 +573,6 @@ function selectProblemOption(option) {
   document.querySelectorAll(".problem-option-card").forEach((card) => {
     card.classList.toggle("selected", Number(card.dataset.problemIndex) === selectedIndex);
   });
-
-  openPaymentOptionsForSelectedProblem();
-}
-
-/* Open payment choices immediately after a problem is selected */
-function openPaymentOptionsForSelectedProblem() {
-  if (!selectedService || !selectedProblem) {
-    return;
-  }
-
-  const today = new Date().toISOString().split("T")[0];
-
-  selectedBooking = {
-    serviceName: selectedService.title,
-    problemName: selectedProblem.name,
-    problemRate: selectedProblem.rate,
-    date: today,
-    status: "Pending",
-    timeSlot: "To be scheduled"
-  };
-
-  closeModal("serviceDetailsModal");
-  closeModal("bookingModal");
-  initializePaymentFields();
-  openModal("paymentModal");
 }
 
 /* ===== BOOKING FUNCTIONS ===== */
