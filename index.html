@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixNow | Service Booking Platform</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+  <header class="site-header">
+    <nav class="navbar container">
+      <a href="#home" class="logo">FixNow</a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#services">Services</a>
+        <a href="feedback.html">Feedback</a>
+      </div>
+      <a href="login.html" class="btn btn-outline">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero-section" id="home">
+      <div class="hero-overlay"></div>
+      <div class="container hero-content">
+        <div class="hero-copy">
+          <span class="eyebrow">Trusted professionals at your doorstep</span>
+          <h1>Digital Employee Booking System</h1>
+          <small class="hero-subtitle">Plumber &bull; Electrician &bull; Carpenter</small>
+          <div class="hero-actions">
+            <a href="#services" class="btn btn-primary">Book Now</a>
+            <a href="#tracking" class="btn btn-secondary">Track Booking</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <h3>Why customers choose FixNow</h3>
+          <ul>
+            <li>Verified professionals for every job</li>
+            <li>Instant scheduling with flexible time slots</li>
+            <li>Transparent payments and real-time updates</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="highlights-section">
+      <div class="container highlights-grid">
+        <article class="highlight-card">
+          <span>24/7</span>
+          <h3>Fast booking</h3>
+          <p>Reserve trusted home services in just a few clicks with easy slot selection.</p>
+        </article>
+        <article class="highlight-card">
+          <span>1500+</span>
+          <h3>Experts onboard</h3>
+          <p>From repairs to installations, skilled workers are available for every need.</p>
+        </article>
+        <article class="highlight-card">
+          <span>4.8/5</span>
+          <h3>Customer rating</h3>
+          <p>Professional service quality backed by consistent feedback and quick support.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="services-section section-spacing" id="services">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Our services</span>
+          <h2>Book reliable home services</h2>
+          <small class="section-helper">Choose from expertly managed services designed to save time and reduce hassle.</small>
+        </div>
+        <div class="services-grid" id="servicesGrid"></div>
+      </div>
+    </section>
+
+    <section class="tracking-section section-spacing" id="tracking">
+      <div class="container">
+        <div class="section-heading section-heading-inline">
+          <div>
+            <span class="eyebrow">Track booking</span>
+            <h2>Your recent service requests</h2>
+          </div>
+          <small class="section-helper">UI-only tracking panel with sample and newly simulated bookings.</small>
+        </div>
+        <div class="tracking-grid" id="trackingGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h3>FixNow</h3>
+        <p>Book trusted plumbers, electricians, carpenters, and more with a simple digital workflow.</p>
+      </div>
+      <div>
+        <h4>Services</h4>
+        <p>Plumber</p>
+        <p>Electrician</p>
+        <p>Carpenter</p>
+        <p>AC Service</p>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>Email: support@fixnow.com</p>
+        <p>Phone: +91 98765 43210</p>
+        <p>Location: Your City</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 FixNow. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div class="modal" id="bookingModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="bookingModal"></div>
+    <div class="modal-dialog">
+      <button class="modal-close" type="button" data-close="bookingModal" aria-label="Close">&times;</button>
+      <div class="modal-content">
+        <span class="eyebrow">Booking details</span>
+        <h3 id="bookingServiceTitle">Book a service</h3>
+        <form id="bookingForm" class="form-stack">
+          <div class="form-group">
+            <label for="bookingDate">Select date</label>
+            <input type="date" id="bookingDate" required>
+            <small class="error-text" id="bookingDateError"></small>
+          </div>
+          <div class="form-group">
+            <label for="timeSlot">Select time slot</label>
+            <select id="timeSlot" required>
+              <option value="">Choose a slot</option>
+            </select>
+            <small class="error-text" id="timeSlotError"></small>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Confirm Booking</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="serviceDetailsModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="serviceDetailsModal"></div>
+    <div class="modal-dialog modal-lg">
+      <button class="modal-close" type="button" data-close="serviceDetailsModal" aria-label="Close">&times;</button>
+      <div class="modal-content">
+        <span class="eyebrow">Service details</span>
+        <h3 id="serviceDetailsTitle">Service coverage</h3>
+        <p class="details-intro" id="serviceDetailsDescription"></p>
+
+        <div class="problem-picker">
+          <div class="problem-picker-header">
+            <h4>Select Your Problem</h4>
+            <small class="section-helper">Choose the issue that matches your requirement. Pricing changes based on the problem type.</small>
+          </div>
+          <div id="problemOptionsList" class="problem-options-list"></div>
+          <div class="form-group">
+            <label for="customProblemInput">More option: describe your problem</label>
+            <textarea id="customProblemInput" rows="4" placeholder="Write your problem here if it is not listed above"></textarea>
+            <small class="error-text" id="customProblemError"></small>
+          </div>
+        </div>
+
+        <div class="details-grid">
+          <div class="details-box">
+            <h4>Minor Problems</h4>
+            <ul id="minorProblemsList" class="details-list"></ul>
+          </div>
+          <div class="details-box">
+            <h4>Major Problems</h4>
+            <ul id="majorProblemsList" class="details-list"></ul>
+          </div>
+        </div>
+
+        <div class="details-footer">
+          <div>
+            <div class="details-note" id="serviceDetailsNote"></div>
+            <div class="selected-problem-price" id="selectedProblemPrice">Select a problem to view pricing</div>
+          </div>
+          <button class="btn btn-primary" id="detailsBookNowBtn" type="button">Book This Service</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="paymentModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="paymentModal"></div>
+    <div class="modal-dialog">
+      <button class="modal-close" type="button" data-close="paymentModal" aria-label="Close">&times;</button>
+      <div class="modal-content">
+        <span class="eyebrow">Secure payment</span>
+        <h3>Complete your payment</h3>
+        <form id="paymentForm" class="form-stack">
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="upi" checked>
+              <span>UPI</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="card">
+              <span>Card</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="cash">
+              <span>Cash</span>
+            </label>
+          </div>
+
+          <div id="paymentFields"></div>
+          <small class="error-text" id="paymentError"></small>
+
+          <button class="btn btn-primary btn-block" type="submit">Pay Now</button>
+          <p class="success-banner hidden" id="paymentSuccessMessage">Payment successful. Your booking has been confirmed.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

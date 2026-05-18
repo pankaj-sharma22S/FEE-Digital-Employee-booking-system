@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixNow | Feedback</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="feedback" class="feedback-page">
+  <header class="site-header">
+    <nav class="navbar container">
+      <a href="index.html#home" class="logo">FixNow</a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="nav-links">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#services">Services</a>
+        <a href="feedback.html">Feedback</a>
+      </div>
+      <a href="login.html" class="btn btn-outline">Login</a>
+    </nav>
+  </header>
+
+  <main class="feedback-layout">
+    <section class="feedback-hero container">
+      <div class="section-heading">
+        <span class="eyebrow">Customer feedback</span>
+        <h1>Tell us about your FixNow experience</h1>
+        <p>Your feedback helps us improve scheduling, service quality, and support for future bookings.</p>
+      </div>
+    </section>
+
+    <section class="feedback-section container">
+      <div class="feedback-card">
+        <form id="feedbackForm" class="form-stack" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="feedbackName">Name</label>
+              <input type="text" id="feedbackName" placeholder="Enter your full name">
+              <small class="error-text" id="feedbackNameError"></small>
+            </div>
+            <div class="form-group">
+              <label for="feedbackService">Service Used</label>
+              <select id="feedbackService">
+                <option value="">Select a service</option>
+                <option value="Plumber">Plumber</option>
+                <option value="Electrician">Electrician</option>
+                <option value="Carpenter">Carpenter</option>
+                <option value="AC Service">AC Service</option>
+                <option value="Home Cleaning">Home Cleaning</option>
+                <option value="Appliance Repair">Appliance Repair</option>
+              </select>
+              <small class="error-text" id="feedbackServiceError"></small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Rating</label>
+            <div class="rating-stars" id="ratingStars" aria-label="Choose a rating">
+              <button type="button" class="star-btn" data-rating="1">&#9733;</button>
+              <button type="button" class="star-btn" data-rating="2">&#9733;</button>
+              <button type="button" class="star-btn" data-rating="3">&#9733;</button>
+              <button type="button" class="star-btn" data-rating="4">&#9733;</button>
+              <button type="button" class="star-btn" data-rating="5">&#9733;</button>
+            </div>
+            <small class="rating-value" id="ratingValue">No rating selected</small>
+            <small class="error-text" id="feedbackRatingError"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="feedbackMessage">Message</label>
+            <textarea id="feedbackMessage" rows="5" placeholder="Share your experience with the service"></textarea>
+            <small class="error-text" id="feedbackMessageError"></small>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Submit Feedback</button>
+          <p class="success-banner hidden" id="feedbackSuccessMessage">Thank you. Your feedback has been submitted successfully.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
